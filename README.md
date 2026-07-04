@@ -4,6 +4,7 @@
 
 ## 프로젝트 구성
 
+- `discovery-server`: 로컬 MSA 서비스 등록/조회용 Eureka Server
 - `restaurant-service`: 음식점, 운영일, 좌석 슬롯, 예약 가능 좌석 차감 도메인
 - `backoffice-service`: 사업자 신청서, 관리자 승인, AI 리뷰, 권한 검증 도메인
 
@@ -33,14 +34,19 @@
 
 ## 실행 준비
 
-`.env.example`을 참고해 환경변수를 설정한 뒤 각 서비스 디렉터리에서 Gradle 빌드를 실행합니다.
+`.env.example`을 참고해 환경변수를 설정한 뒤 필요한 인프라와 서비스를 실행합니다.
 
 ```bash
-cd restaurant-service
-./gradlew build
+cd discovery-server
+./gradlew bootRun
 ```
 
 ```bash
-cd backoffice-service
-./gradlew build
+cd ../restaurant/restaurant-service
+./gradlew bootRun
+```
+
+```bash
+cd ../backoffice/backoffice-service
+./gradlew bootRun
 ```
