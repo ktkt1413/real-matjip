@@ -2,37 +2,61 @@ services:
   restaurant-mysql:
     image: mysql:8.0
     container_name: real-matjip-restaurant-mysql
+    restart: unless-stopped
     environment:
       MYSQL_DATABASE: real_matjip_restaurant
-      MYSQL_USER: real_matjip
-      MYSQL_PASSWORD: change-me
-      MYSQL_ROOT_PASSWORD: change-root
+      MYSQL_USER: ${RESTAURANT_DB_USERNAME}
+      MYSQL_PASSWORD: ${RESTAURANT_DB_PASSWORD}
+      MYSQL_ROOT_PASSWORD: ${RESTAURANT_DB_ROOT_PASSWORD}
+      TZ: Asia/Seoul
     ports:
       - "3306:3306"
     volumes:
       - restaurant-mysql-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h localhost -u root -p$${MYSQL_ROOT_PASSWORD}"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
 
   backoffice-postgres:
     image: postgres:16
     container_name: real-matjip-backoffice-postgres
+    restart: unless-stopped
     environment:
       POSTGRES_DB: real_matjip_backoffice
-      POSTGRES_USER: real_matjip
-      POSTGRES_PASSWORD: change-me
+      POSTGRES_USER: ${BACKOFFICE_DB_USERNAME}
+      POSTGRES_PASSWORD: ${BACKOFFICE_DB_PASSWORD}
+      TZ: Asia/Seoul
     ports:
       - "5432:5432"
     volumes:
       - backoffice-postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
 
   redis:
     image: redis:7
     container_name: real-matjip-redis
+    restart: unless-stopped
+    command: ["redis-server", "--appendonly", "yes"]
     ports:
       - "6379:6379"
+    volumes:
+      - redis-data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
 
   zookeeper:
     image: confluentinc/cp-zookeeper:7.6.1
     container_name: real-matjip-zookeeper
+    restart: unless-stopped
     environment:
       ZOOKEEPER_CLIENT_PORT: 2181
       ZOOKEEPER_TICK_TIME: 2000
@@ -42,6 +66,7 @@ services:
   kafka:
     image: confluentinc/cp-kafka:7.6.1
     container_name: real-matjip-kafka
+    restart: unless-stopped
     depends_on:
       - zookeeper
     environment:
@@ -55,3 +80,4 @@ services:
 volumes:
   restaurant-mysql-data:
   backoffice-postgres-data:
+  redis-data:
