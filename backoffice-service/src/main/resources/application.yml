@@ -29,6 +29,15 @@ spring:
 server:
   port: ${BACKOFFICE_SERVER_PORT:${SERVER_PORT:8082}}
 
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      show-details: never
+
 openai:
   api-key: ${OPENAI_API_KEY:}
   model: gpt-5.4-mini
