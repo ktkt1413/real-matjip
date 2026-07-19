@@ -7,7 +7,7 @@ import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
 import org.hibernate.annotations.SQLDelete;
-import org.hibernate.annotations.Where;
+import org.hibernate.annotations.SQLRestriction;
 import org.springframework.data.annotation.CreatedDate;
 import org.springframework.data.annotation.LastModifiedDate;
 
@@ -20,7 +20,7 @@ import java.time.LocalDateTime;
 @Table(name = "seat_slots",
         uniqueConstraints = @UniqueConstraint(columnNames = {"operating_day_id", "start_time"}))
 @SQLDelete(sql = "UPDATE seat_slots SET deleted_at = NOW() WHERE id = ?")
-@Where(clause = "deleted_at IS NULL")
+@SQLRestriction("deleted_at IS NULL")
 public class SeatSlots {
 
     @Id
